@@ -60,6 +60,7 @@
 │   │   ├── infra/              # 数据库、Checkpointer
 │   │   └── core/               # 配置、日志、异常
 │   ├── scripts/ingest_rag.py   # 条款入库脚本
+│   ├── scripts/generate_claim_form.py  # 生成中文理赔申请表
 │   ├── data/                   # 条款/费率 PDF（仅学习使用）
 │   └── .env.example
 ├── frontend/                   # React 前端
@@ -107,7 +108,19 @@ uv run python scripts/ingest_rag.py
 
 会调用 MinerU 解析 PDF、DashScope 向量化并写入 Milvus（耗时较长）。
 
-### 4. 启动前端
+### 4. 重新生成理赔申请表（可选）
+
+理赔申请表是中文版静态 PDF，已放在 `agent-service/data/claim-application-form.pdf`。
+如需修改内容后重新生成（需要本机有中文字体）：
+
+```bash
+cd agent-service
+uv run --with fpdf2 python scripts/generate_claim_form.py
+```
+
+生成脚本会把中文字体子集嵌入 PDF，因此任何环境都能正常显示；运行时不需要 fpdf2。
+
+### 5. 启动前端
 
 ```bash
 cd frontend

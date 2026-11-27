@@ -7,3 +7,11 @@ class ClaimNotFoundError(ApplicationError):
     status_code = 404
     code = "CLAIM_NOT_FOUND"
     message = "Claim not found or not owned by current user"
+
+
+class ApplicationFormNotFoundError(ApplicationError):
+    """理赔申请表文件缺失"""
+
+    status_code = 404
+    code = "APPLICATION_FORM_NOT_FOUND"
+    message = "Claim application form not found"

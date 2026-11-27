@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.infra.database import get_session
 from app.modules.auth.dependencies import get_current_user
 from app.modules.auth.models import User
+from app.modules.claim.exceptions import ApplicationFormNotFoundError
 from app.modules.claim.pdf import build_application_form
 
 
@@ -100,8 +101,13 @@ GUIDE_TEMPLATES: dict[str, dict] = {
 ### 下载理赔申请表（PDF，无需登录，文档 10.3）
 @router.get("/application-form")
 async def download_application_form() -> Response:
+    try:
+        content = build_application_form()
+    except FileNotFoundError:
+        raise ApplicationFormNotFoundError from None
+
     return Response(
-        content=build_application_form(),
+        content=content,
         media_type="application/pdf",
         headers={"Content-Disposition": 'attachment; filename="claim-application-form.pdf"'},
     )
