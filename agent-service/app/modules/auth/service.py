@@ -1,6 +1,7 @@
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+####自定义业务异常
 from app.modules.auth.exceptions import (
     InactiveUser,
     InvalidCredentials,
@@ -8,14 +9,22 @@ from app.modules.auth.exceptions import (
     UserExists,
     UserNotFound,
 )
+
+###数据模型
 from app.modules.auth.models import User
+###数据库增删改查
 from app.modules.auth.repository import UserRepository
+
+
+###数据校验与传输，与前端交互
 from app.modules.auth.schemas import (
-    LoginRequest,
-    RegisterRequest,
-    TokenResponse,
-    UserResponse,
+    LoginRequest,  #登录接口入参格式
+    RegisterRequest,  #注册接口入参格式
+    TokenResponse,   #登录/注册成功返回的token格式
+    UserResponse,    #返回给前端的脱敏信息
 )
+
+###安全工具库
 from app.modules.auth.security import (
     create_access_token,
     create_refresh_token,

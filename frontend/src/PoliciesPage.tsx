@@ -1,16 +1,16 @@
 import {
   ArrowLeftOutlined,
-  DownloadOutlined,
   FileTextOutlined,
   ReloadOutlined,
   SafetyCertificateOutlined,
 } from '@ant-design/icons';
-import { Alert, Button, Empty, Modal, Segmented, Skeleton, Tag } from 'antd';
+import { Alert, Button, Empty, Segmented, Skeleton, Tag } from 'antd';
 import { useCallback, useEffect, useState } from 'react';
 
-import { API_BASE, getClaimGuide, listPolicies } from './api';
+import { listPolicies } from './api';
 import { formatCategoryLabel } from './categoryLabels';
-import type { AuthSession, ClaimGuide, Policy } from './types';
+import { ClaimGuideModal } from './ClaimGuideModal';
+import type { AuthSession, Policy } from './types';
 
 interface PoliciesPageProps {
   session: AuthSession;
@@ -47,30 +47,7 @@ export function PoliciesPage({ session, onBack }: PoliciesPageProps) {
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
-  const [guidePolicy, setGuidePolicy] = useState<Policy | null>(null);
-  const [guide, setGuide] = useState<ClaimGuide | null>(null);
-  const [guideLoading, setGuideLoading] = useState(false);
-  const [guideError, setGuideError] = useState<string | null>(null);
-
-  async function openGuide(policy: Policy) {
-    setGuidePolicy(policy);
-    setGuide(null);
-    setGuideError(null);
-    setGuideLoading(true);
-    try {
-      setGuide(await getClaimGuide(session.user.id, policy.id));
-    } catch (reason) {
-      setGuideError(reason instanceof Error ? reason.message : '理赔指引加载失败');
-    } finally {
-      setGuideLoading(false);
-    }
-  }
-
-  function closeGuide() {
-    setGuidePolicy(null);
-    setGuide(null);
-    setGuideError(null);
-  }
+  const [guidePolicyId, setGuidePolicyId] = useState<string | null>(null);
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
@@ -188,7 +165,7 @@ export function PoliciesPage({ session, onBack }: PoliciesPageProps) {
                     <Button
                       size="small"
                       icon={<FileTextOutlined />}
-                      onClick={() => void openGuide(policy)}
+                      onClick={() => setGuidePolicyId(policy.id)}
                     >
                       理赔指引
                     </Button>
@@ -200,61 +177,12 @@ export function PoliciesPage({ session, onBack }: PoliciesPageProps) {
         )}
       </main>
 
-      <Modal
-        open={guidePolicy !== null}
-        title={guide ? `理赔指引 · ${guide.product_name}` : '理赔指引'}
-        onCancel={closeGuide}
-        footer={[
-          <Button key="close" onClick={closeGuide}>关闭</Button>,
-          guide ? (
-            <Button
-              key="download"
-              type="primary"
-              icon={<DownloadOutlined />}
-              href={`${API_BASE}${guide.download_uri}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              下载理赔申请表
-            </Button>
-          ) : null,
-        ]}
-        width={680}
-      >
-        {guideLoading ? <Skeleton active /> : null}
-        {guideError ? <Alert type="error" showIcon message={guideError} /> : null}
-        {guide && !guideLoading ? (
-          <div className="claim-guide">
-            <h4>办理步骤</h4>
-            <ol className="claim-guide__steps">
-              {guide.steps.map((step) => (
-                <li key={step.title}>
-                  <strong>{step.title}</strong>
-                  <span>{step.description}</span>
-                </li>
-              ))}
-            </ol>
-
-            <h4>材料清单</h4>
-            <ul className="claim-guide__materials">
-              {guide.materials.map((material) => (
-                <li key={material.name}>
-                  <strong>{material.name}</strong>
-                  <Tag color={material.required ? 'red' : 'default'}>
-                    {material.required ? '必需' : '可选'}
-                  </Tag>
-                  <span>{material.remark}</span>
-                </li>
-              ))}
-            </ul>
-
-            <h4>注意事项</h4>
-            <ul className="claim-guide__notes">
-              {guide.notes.map((note) => <li key={note}>{note}</li>)}
-            </ul>
-          </div>
-        ) : null}
-      </Modal>
+      <ClaimGuideModal
+        open={guidePolicyId !== null}
+        policyId={guidePolicyId}
+        userId={session.user.id}
+        onClose={() => setGuidePolicyId(null)}
+      />
     </div>
   );
 }

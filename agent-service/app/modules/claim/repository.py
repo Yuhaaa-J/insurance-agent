@@ -7,6 +7,7 @@ from app.modules.claim.models import Claim
 from app.modules.policy.models import Policy
 
 
+###理赔数据库增删改查
 class ClaimRepository:
     def __init__(self, session: AsyncSession):
         self.session = session

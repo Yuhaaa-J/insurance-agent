@@ -1,5 +1,6 @@
 import {
   ArrowLeftOutlined,
+  DownloadOutlined,
   FileTextOutlined,
   ReloadOutlined,
   SafetyCertificateOutlined,
@@ -7,7 +8,8 @@ import {
 import { Alert, Button, Empty, Modal, Select, Skeleton, Tag } from 'antd';
 import { useCallback, useEffect, useState } from 'react';
 
-import { getClaim, listClaims } from './api';
+import { API_BASE, getClaim, listClaims } from './api';
+import { ClaimGuideModal } from './ClaimGuideModal';
 import type { AuthSession, Claim, ClaimStatus, ClaimType } from './types';
 
 interface ClaimsPageProps {
@@ -58,6 +60,7 @@ export function ClaimsPage({ session, onBack }: ClaimsPageProps) {
   const [detail, setDetail] = useState<Claim | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
+  const [guidePolicyId, setGuidePolicyId] = useState<string | null>(null);
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
@@ -113,7 +116,7 @@ export function ClaimsPage({ session, onBack }: ClaimsPageProps) {
         <section className="claims-heading">
           <div>
             <h1>理赔记录</h1>
-            <p>查看理赔进度；在"我的保单"里可以获取对应保单的理赔指引。</p>
+            <p>查看理赔进度；可下载理赔申请表，或按保单查看理赔指引。</p>
           </div>
           <div className="claims-actions">
             <Select<StatusFilter>
@@ -122,6 +125,14 @@ export function ClaimsPage({ session, onBack }: ClaimsPageProps) {
               onChange={setStatus}
               style={{ width: 140 }}
             />
+            <Button
+              icon={<DownloadOutlined />}
+              href={`${API_BASE}/claim-guides/application-form`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              下载申请表
+            </Button>
             <Button
               icon={<ReloadOutlined />}
               loading={loading}
@@ -180,6 +191,15 @@ export function ClaimsPage({ session, onBack }: ClaimsPageProps) {
                     <Button size="small" icon={<FileTextOutlined />} onClick={() => void openDetail(claim)}>
                       查看详情
                     </Button>
+                    {claim.policy_id ? (
+                      <Button
+                        size="small"
+                        icon={<SafetyCertificateOutlined />}
+                        onClick={() => setGuidePolicyId(claim.policy_id ?? null)}
+                      >
+                        理赔指引
+                      </Button>
+                    ) : null}
                   </div>
                 </article>
               );
@@ -217,6 +237,13 @@ export function ClaimsPage({ session, onBack }: ClaimsPageProps) {
           </div>
         ) : null}
       </Modal>
+
+      <ClaimGuideModal
+        open={guidePolicyId !== null}
+        policyId={guidePolicyId}
+        userId={session.user.id}
+        onClose={() => setGuidePolicyId(null)}
+      />
     </div>
   );
 }

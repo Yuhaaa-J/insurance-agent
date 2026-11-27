@@ -44,7 +44,7 @@ async def register(
 ### 登录：username 支持用户名或邮箱
 @router.post("/login", response_model=TokenResponse)
 async def login(
-    payload: LoginRequest,
+    payload: LoginRequest, ##以供token使用的
     response: Response,
     session: AsyncSession = Depends(get_session),
 ) -> TokenResponse:

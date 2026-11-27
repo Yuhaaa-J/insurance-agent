@@ -8,11 +8,15 @@ from app.infra.database import get_session
 from app.modules.auth.dependencies import get_current_user
 from app.modules.auth.models import User
 from app.modules.claim.pdf import build_application_form
+
+
 from app.modules.claim.schemas import (
     ClaimGuideMaterial,
     ClaimGuideResponse,
     ClaimGuideStep,
 )
+
+
 from app.modules.policy.exceptions import PolicyNotFoundError
 from app.modules.policy.repository import PolicyRepository
 from app.modules.product.models import Product
