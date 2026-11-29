@@ -4,6 +4,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command
 
 from app.agent.chitchat import init_chitchat_agent
+from app.agent.claim_agent import init_claim_agent
 from app.agent.insurance_advisor import init_insurance_agents
 from app.agent.intent_router import intent_router
 from app.agent.schemas import (
@@ -27,6 +28,7 @@ async def route_node(
     # 3.拼接上下文
     context = f"上轮对话工作流:{previous_workflow}\n上轮对话AI回复:{previous_ai_message}"
     # 4.意图识别（message.text 兼容 content 为多模态列表的情况）
+    # 获取用户本轮最新消息（兼容多模态提取文本）
     last_message = state["messages"][-1]
     result = await intent_router.route(
         getattr(last_message, "text", None) or str(last_message.content),
@@ -70,11 +72,7 @@ def find_previous_ai_message(messages: list[BaseMessage]) -> str:
     return ""
 
 
-# 2.理赔节点（暂未接入）
-async def claim_node(state: InsuranceAgentState) -> dict:
-    return {"messages": [AIMessage("理赔工作流暂未接入。")]}
-
-
+# 2.理赔节点（子 Agent：查理赔记录 / 详情 / 材料指引）
 # 3.人工节点
 def human_handoff_node(state: InsuranceAgentState) -> dict:
     return {"messages": [AIMessage("已记录转人工请求，后续可接入人工客服系统。")]}
@@ -97,7 +95,7 @@ def init_insurance_orchestrator(
     # 保险推荐子agent：内部带 query_candidate_products / query_product_clause / save_insurance_plan，
     # 其中 save 用 interrupt 做人工确认；作为子图节点使用，执行时会继承父图的 checkpointer
     builder.add_node("recommendation_plan", init_insurance_agents())
-    builder.add_node("claim", claim_node)
+    builder.add_node("claim", init_claim_agent())
     builder.add_node("human_handoff", human_handoff_node)
     builder.add_node("fallback", fallback_node)
 
